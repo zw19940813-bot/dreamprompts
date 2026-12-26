@@ -1,23 +1,10 @@
 import Link from 'next/link'
 
-export function LogoMark({ className = '' }: { className?: string }) {
-  return (
-    <span
-      className={`inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0A2A20] text-white shadow-sm ${className}`}
-      aria-hidden="true"
-    >
-      <span className="text-sm font-black tracking-tight">AI</span>
-    </span>
-  )
-}
-
 export function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-3" aria-label="dreamprompts home">
-      <LogoMark />
-      <span className="text-lg font-bold text-[#0A2A20]">dreamprompts</span>
+    <Link href="/" className="focus-ring inline-flex shrink-0 items-center gap-2.5" aria-label="DreamPrompts home">
+      <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#0a241b] text-xs font-bold text-white" aria-hidden="true">DP</span>
+      <span className="serif whitespace-nowrap text-[1.25rem] font-bold tracking-tight text-[#0a241b]">DreamPrompts</span>
     </Link>
   )
 }
-
-export default Logo

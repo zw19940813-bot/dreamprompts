@@ -1,12 +1,42 @@
 'use client'
 
 import { Check, Copy } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { trackEvent } from '@/lib/analytics-events'
 
-export function CopyButton({ text, compact = false }: { text: string; compact?: boolean }) {
-  const [copied, setCopied] = useState(false)
-  async function copy() { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1800) }
-  return <button onClick={copy} className={`focus-ring inline-flex items-center justify-center gap-2 rounded-full font-semibold transition ${compact ? 'h-9 px-4 text-xs' : 'px-5 py-2.5 text-sm'} ${copied ? 'bg-emerald-600 text-white' : 'bg-ink text-white hover:bg-blue'}`} aria-label="Copy prompt to clipboard">
-    {copied ? <Check size={15} /> : <Copy size={15} />}{copied ? 'Copied' : 'Copy prompt'}
-  </button>
+export function CopyButton({
+  text, compact = false, model = 'universal', articleSlug, label = 'Copy prompt', event = 'copy_prompt',
+}: {
+  text: string; compact?: boolean; model?: string; articleSlug?: string; label?: string; event?: string
+}) {
+  const [status, setStatus] = useState<'idle' | 'copied' | 'error'>('idle')
+
+  useEffect(() => {
+    if (status === 'idle') return
+    const timeout = window.setTimeout(() => setStatus('idle'), 2300)
+    return () => window.clearTimeout(timeout)
+  }, [status])
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text)
+      setStatus('copied')
+      trackEvent(event, { model, ...(articleSlug ? { article_slug: articleSlug } : {}) })
+    } catch {
+      setStatus('error')
+    }
+  }
+
+  return (
+    <div className="min-w-0 shrink-0">
+      <button type="button" onClick={copy} className={'button-primary whitespace-nowrap ' + (compact ? 'text-xs' : 'text-sm')}>
+        {status === 'copied' ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+        {status === 'copied' ? 'Copied' : label}
+      </button>
+      <span aria-live="polite" className="sr-only">
+        {status === 'error' ? 'Clipboard unavailable. Select and copy the text instead.' : status === 'copied' ? 'Copied to clipboard.' : ''}
+      </span>
+      {status === 'error' && <span className="mt-1 block max-w-36 text-xs text-red-700">Select the text to copy.</span>}
+    </div>
+  )
 }
