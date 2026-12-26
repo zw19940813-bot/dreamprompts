@@ -1,45 +1,37 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import { LibraryExplorer } from '@/components/library-explorer'
+import { Pagination } from '@/components/pagination'
+import { pageNumber } from '@/lib/pagination'
 import { getPrompts } from '@/lib/sanity'
+import { pageMetadata } from '@/lib/site'
 
-export const metadata: Metadata = {
-  title: 'Prompt Library',
-  description:
-    'Copy-ready prompts for ChatGPT, Claude, Midjourney, Sora, and creative AI workflows.',
-  alternates: { canonical: '/library' },
+const pageSize = 20
+
+export const metadata = {
+  ...pageMetadata('Prompt Library', 'Browse the DreamPrompts collection of reusable AI prompts.', '/library'),
+  robots: { index: false, follow: true },
 }
 
-export default async function LibraryPage() {
-  const prompts = (await getPrompts()).slice(0, 20)
+export default async function LibraryPage({ searchParams }: { searchParams: { page?: string | string[] } }) {
+  const page = pageNumber(searchParams.page)
+  if (!page) notFound()
+
+  const prompts = await getPrompts()
+  const totalPages = Math.max(1, Math.ceil(prompts.length / pageSize))
+  if (page > totalPages) notFound()
 
   return (
-    <>
-      <section className="border-b border-black/[.06] bg-soft">
-        <div className="container-shell py-16 text-center md:py-24">
-          <div className="eyebrow text-blue">Prompt Library</div>
-          <h1 className="serif mt-4 text-balance text-5xl font-bold tracking-[-.05em] md:text-7xl">
-            dreamprompts
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-balance text-lg leading-8 text-muted">
-            A refined collection of AI prompts for video generation, cinematic direction,
-            image creation, and repeatable creative workflows.
-          </p>
+    <section className="container-shell py-12 md:py-20">
+      <h1 className="serif text-4xl font-bold md:text-5xl">Prompt Library</h1>
+      {prompts.length ? (
+        <div className="mt-8">
+          <LibraryExplorer key={page} prompts={prompts.slice((page - 1) * pageSize, page * pageSize)} />
+          <Pagination path="/library" page={page} totalPages={totalPages} />
         </div>
-      </section>
-
-      <div className="container-shell py-12 md:py-16">
-        <LibraryExplorer prompts={prompts} />
-
-        <div className="mt-12 flex justify-center">
-          <Link
-            href="/library?page=2"
-            className="rounded-full border border-black/10 px-6 py-3 text-sm font-bold transition hover:bg-black hover:text-white"
-          >
-            Next page
-          </Link>
-        </div>
-      </div>
-    </>
+      ) : (
+        <p className="mt-5 text-muted">Browse the <Link className="text-blue underline" href="/posts">video prompt guides</Link> for copy-ready examples.</p>
+      )}
+    </section>
   )
 }

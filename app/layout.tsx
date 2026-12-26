@@ -1,43 +1,28 @@
+import type { Metadata } from 'next'
+import { Analytics } from '@/components/analytics'
+import { Footer } from '@/components/footer'
 import { Header } from '@/components/header'
-import type { Metadata } from "next";
-import Script from "next/script";
-import "./globals.css";
-
-const googleAnalyticsId =
-  process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID || "G-2EF22MPE7L";
+import { siteDescription, siteName, siteTitle, siteUrl } from '@/lib/site'
+import './globals.css'
 
 export const metadata: Metadata = {
-  title: "AI Prompt Refinement: Elevate Your AI Video Quality.",
-  description:
-    "A premium editorial resource for AI prompt refinement, AI video generation, cinematic prompting, and creative workflow systems.",
-  icons: {
-    icon: "/mark.svg",
-  },
-};
+  metadataBase: new URL(siteUrl),
+  title: { default: siteTitle, template: '%s | ' + siteName },
+  description: siteDescription,
+  icons: { icon: '/brand-mark.png' },
+  verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION },
+}
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3">Skip to content</a>
         <Header />
-        {children}
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}`}
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '${googleAnalyticsId}');
-          `}
-        </Script>
+        <main id="main-content" className="min-w-0">{children}</main>
+        <Footer />
+        <Analytics />
       </body>
     </html>
-  );
+  )
 }
